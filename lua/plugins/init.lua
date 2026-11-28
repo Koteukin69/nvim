@@ -102,21 +102,21 @@ return {
   },
 
   {
-    dir = "/data/plugins/projects.nvim",
+    dir = "~/projects/plugins/projects.nvim",
     name = "projects",
     config = function()
       require("projects").setup()
     end,
   },
   -- {
-  -- dir = "/data/plugins/macros.nvim",
+  -- dir = "~/projects/plugins/macros.nvim",
   -- name = "macros",
   -- config = function()
   -- require("macros").setup()
   -- end,
   -- },
   {
-    dir = "/data/plugins/lang.nvim",
+    dir = "~/projects/plugins/lang.nvim",
     name = "lang",
     config = function()
       require("lang").setup()
