@@ -1,14 +1,10 @@
-require("mason").setup()
-
-
 local servers = {
-  -- lsp servers
   "lua_ls",
   "bashls",
   "clangd",
   "cssls",
   "dockerls",
-  "emmet_ls",
+  "emmet_language_server",
   "eslint",
   "html",
   "jsonls",
@@ -18,78 +14,8 @@ local servers = {
   "tailwindcss",
   "ts_ls",
   "prismals",
+  "rust_analyzer",
 }
-
-local tools = vim.list_extend(vim.deepcopy(servers), {
-  -- formatters / linters
-  "stylua",
-  "prettier",
-  "clang-format",
-  "csharpier",
-  "shfmt",
-  "markdownlint",
-  "shellcheck",
-  "sqlfluff",
-})
-
-
-vim.diagnostic.config({
-  virtual_text = true,
-  signs = true,
-  underline = true,
-  severity_sort = true,
-  float = {
-    border = "rounded",
-  },
-})
-
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(event)
-    local opts = {
-      buffer = event.buf,
-      silent = true,
-    }
-
-    vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, {
-      desc = "Code action",
-    }))
-
-    vim.keymap.set("n", "<leader>d", vim.lsp.buf.definition, vim.tbl_extend("force", opts, {
-      desc = "Go to definition",
-    }))
-
-    vim.keymap.set("n", "<leader>D", vim.lsp.buf.references, vim.tbl_extend("force", opts, {
-      desc = "References",
-    }))
-
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, {
-      desc = "Hover",
-    }))
-
-    vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, vim.tbl_extend("force", opts, {
-      desc = "Rename",
-    }))
-  end,
-})
-
-local capabilities = require("cmp_nvim_lsp").default_capabilities()
-
-vim.lsp.config("*", {
-  capabilities = capabilities,
-})
-
-vim.lsp.config("lua_ls", {
-  settings = {
-    Lua = {
-      runtime = {
-        version = "LuaJIT",
-      },
-      diagnostics = {
-        globals = { "vim" },
-      },
-    },
-  },
-})
 
 vim.filetype.add({
   extension = {
@@ -97,20 +23,49 @@ vim.filetype.add({
   },
 })
 
-vim.lsp.config("ts_ls", {})
-vim.lsp.config("html", {})
-vim.lsp.config("cssls", {})
-vim.lsp.config("jsonls", {})
-vim.lsp.config("bashls", {})
-vim.lsp.config("csharp_ls", {})
-
-require("mason-lspconfig").setup({
-  automatic_enable = servers,
+vim.diagnostic.config({
+  virtual_text = true,
+  severity_sort = true,
+  float = {
+    border = "rounded",
+  },
 })
 
-require("mason-tool-installer").setup({
-  ensure_installed = tools,
-
-  run_on_start = false,
-  auto_update = false,
+vim.lsp.config("*", {
+  capabilities = require("cmp_nvim_lsp").default_capabilities(),
 })
+
+vim.lsp.config("lua_ls", {
+  settings = {
+    Lua = {
+      runtime = { version = "LuaJIT" },
+      diagnostics = { globals = { "vim" } },
+    },
+  },
+})
+
+vim.lsp.config("ts_ls", {
+  before_init = function(params)
+    params.initializationOptions.tsserver = {
+      fallbackPath = vim.fs.dirname(vim.fn.exepath("tsc")) .. "/../typescript/lib",
+    }
+  end,
+})
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(event)
+    local function map(modes, lhs, rhs, desc)
+      vim.keymap.set(modes, lhs, rhs, { buffer = event.buf, silent = true, desc = desc })
+    end
+
+    map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
+    map("n", "<leader>d", vim.lsp.buf.definition, "Go to definition")
+    map("n", "<leader>D", vim.lsp.buf.references, "References")
+    map("n", "K", vim.lsp.buf.hover, "Hover")
+    map("n", "<leader>r", vim.lsp.buf.rename, "Rename")
+  end,
+})
+
+require("config.mise").install(function()
+  vim.lsp.enable(servers)
+end)

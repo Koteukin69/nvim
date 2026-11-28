@@ -32,22 +32,11 @@ return {
   },
 
   -- LSP
-  "mason-org/mason.nvim",
   "neovim/nvim-lspconfig",
   "stevearc/conform.nvim",
   {
-    "mason-org/mason-lspconfig.nvim",
-    dependencies = {
-      "mason-org/mason.nvim",
-      "neovim/nvim-lspconfig"
-    }
-  },
-  {
-    "WhoIsSethDaniel/mason-tool-installer.nvim",
-    dependencies = {
-      "mason-org/mason.nvim",
-      "mason-org/mason-lspconfig.nvim"
-    }
+    "NMAC427/guess-indent.nvim",
+    opts = {},
   },
 
   -- Git
