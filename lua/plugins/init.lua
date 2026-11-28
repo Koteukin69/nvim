@@ -34,6 +34,10 @@ return {
   -- LSP
   "neovim/nvim-lspconfig",
   "stevearc/conform.nvim",
+  {
+    "NMAC427/guess-indent.nvim",
+    opts = {},
+  },
 
   -- Git
   "tpope/vim-fugitive",
